@@ -1,19 +1,24 @@
 # Checks-Playground
 
-A tiny `ledger` package with a Chainguard Check that rehearses rollbacks: it
-installs the base revision and HEAD separately and confirms each can read the
-data the other writes.
+A demo of **rollback rehearsal**, a Chainguard Check that confirms the old and
+new version of a Python project can read each other's data.
 
-- `rollback/write.py DIR` saves data, `rollback/read.py DIR` prints what it sees.
-  Both run against both revisions. Without them the check passes.
-- `rollback/check.py` is what the check runs; `rollback/rehearse.py` does the work.
-- `examples/breaking-change.patch` passes the unit tests and breaks rollback.
+**To add it to your own repository, follow [rollback/README.md](rollback/README.md).**
 
-Run it locally (needs git and uv):
+## The demo
 
-```
+| path | what it is | copy it? |
+|---|---|---|
+| `rollback/`, `.chainguard/rollback.yaml` | the check | yes |
+| `ledger/`, `tests/`, `pyproject.toml` | a tiny demo package | no |
+| `examples/write.py`, `examples/read.py` | the demo's scripts | no, write your own |
+| `.rollback-scripts` | tells the check to use `examples/` | no |
+
+`examples/breaking-change.patch` passes the unit tests and breaks rollback: apply
+it on a branch and open a pull request.
+
+Run the check locally (needs git and uv):
+
+```sh
 python rollback/check.py
 ```
-
-It compares `HEAD` with `CHAINGUARD_BASE_REVISION`, or `HEAD^1` if that is unset.
-It tests committed code; uncommitted changes to the package are ignored.

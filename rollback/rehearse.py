@@ -40,6 +40,7 @@ class Runner:
         self.work = Path(args.workdir).resolve()
         self.scripts = {"write": Path(args.write).resolve(), "read": Path(args.read).resolve()}
         self.py = {}
+        self.executed = {}  # file -> lines of the new code that ran
 
     def run(self, cmd, cwd=None):
         """Run a command, append everything to log.txt, never raise on failure."""
@@ -69,6 +70,7 @@ class Runner:
         self.work.mkdir(parents=True, exist_ok=True)
         (self.work / MARKER).touch()
         (self.work / "cwd").mkdir()
+        (self.work / "trace").mkdir()
 
     def setup(self, bar):
         for tool in ("git", "uv"):
@@ -112,8 +114,15 @@ class Runner:
 
     def script(self, side, kind, data):
         # -I keeps the script's folder and PYTHON* variables off sys.path.
-        return self.run([self.py[side], "-I", "-X", "utf8", self.scripts[kind], data],
-                        cwd=self.work / "cwd")
+        command = [self.py[side], "-I", "-X", "utf8"]
+        if side == "new":  # record what the new code runs
+            out = self.work / "trace" / f"{len(list((self.work / 'trace').iterdir()))}.json"
+            command += [Path(__file__).with_name("tracer.py"), out, self.work / side / "src"]
+        result = self.run([*command, self.scripts[kind], data], cwd=self.work / "cwd")
+        if side == "new" and out.is_file():
+            for name, lines in json.loads(out.read_text(encoding="utf-8")).items():
+                self.executed.setdefault(name, set()).update(lines)
+        return result
 
     def read(self, side, data):
         """Read a pristine copy each time: opening data may migrate or touch it."""
@@ -207,7 +216,8 @@ def main():
 
     old, new = envs["old"]["packages"], envs["new"]["packages"]
     deps = {k: [old.get(k), new.get(k)] for k in sorted({*old, *new}) if old.get(k) != new.get(k)}
-    report = {"envs": envs, "dependency_differences": deps, "results": results}
+    report = {"envs": envs, "dependency_differences": deps, "results": results,
+              "executed_new": {name: sorted(lines) for name, lines in r.executed.items()}}
     (r.work / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(f"\nold = {r.args.old} (Python {envs['old']['python']})"
