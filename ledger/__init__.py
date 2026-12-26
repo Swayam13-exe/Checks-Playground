@@ -10,13 +10,14 @@ class Ledger:
         if not self.path.exists():
             return []
         rows = json.loads(self.path.read_text())
-        return [(r["item"], r["amount"]) for r in rows]
+        return [(r["item"], r["amount"] / 100 if r.get("v") == 2 else r["amount"])
+                for r in rows]
 
     def add(self, item, amount):
         self._save(self.entries() + [(item, amount)])
 
     def _save(self, entries):
-        rows = [{"item": i, "amount": a} for i, a in entries]
+        rows = [{"item": i, "amount": round(a * 100), "v": 2} for i, a in entries]
         self.path.write_text(json.dumps(rows))
 
     def total(self):
