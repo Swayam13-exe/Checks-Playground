@@ -17,7 +17,7 @@ class Ledger:
         self._save(self.entries() + [(item, amount)])
 
     def _save(self, entries):
-        rows = [{"item": i, "amount": round(a * 100), "v": 2} for i, a in entries]
+        rows = [{"item": i, "amount": a} for i, a in entries]
         self.path.write_text(json.dumps(rows))
 
     def total(self):
