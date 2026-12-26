@@ -33,7 +33,7 @@ folder:
 
 | you have | do this |
 |---|---|
-| `.chainguard/ci.yaml` | copy `SOURCE/.chainguard/rollback.yaml` to `.chainguard/rollback.yaml` |
+| `.chainguard/ci.yaml` | copy `rollback/rollback.yaml` to `.chainguard/rollback.yaml` |
 | a `.chainguard/ci/` folder | copy it to `.chainguard/ci/rollback.yaml` instead |
 | neither | copy it to `.chainguard/rollback.yaml` **and** create `.chainguard/ci.yaml` with the three lines below |
 
@@ -44,6 +44,13 @@ checks: {}
 ```
 
 Without `ci.yaml` (or a `ci/` folder) the whole configuration is refused.
+`rollback/rollback.yaml` is only a template: Chainguard does not run it from
+there.
+
+**Once the check is on your default branch, leave it where it is.** A pull
+request that moves it to another file, renames it or removes it fails when the
+run is created, with `this change narrows its own selection ... a change cannot
+deselect itself`. The file name is part of the check's name.
 
 **3. If you use setuptools and do not list your packages**, the new `rollback/`
 folder makes installing your project fail with `Multiple top-level packages
@@ -213,6 +220,7 @@ upgrade bug: the new code cannot write over old data.
 | scripts need another package or an extra | `cmd: python3 rollback/check.py --install requests --install ".[sql]"` |
 | a package compiles from source and fails | change the `python-3.x` package to a version it ships wheels for |
 | download refused | add the host to `network.egress` |
+| `a change cannot deselect itself` | the pull request moved, renamed or removed a check; put it back under its old file and name |
 
 ## Network hosts
 

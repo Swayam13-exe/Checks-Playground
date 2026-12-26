@@ -9,7 +9,8 @@ new version of a Python project can read each other's data.
 
 | path | what it is | copy it? |
 |---|---|---|
-| `rollback/`, `.chainguard/rollback.yaml` | the check | yes |
+| `rollback/` | the check and the `rollback.yaml` template | yes, then copy the template into `.chainguard/` |
+| `.chainguard/ci.yaml` | this demo's checks, including a copy of the template | no |
 | `ledger/`, `tests/`, `pyproject.toml` | a tiny demo package | no |
 | `examples/write.py`, `examples/read.py` | the demo's scripts | no, write your own |
 | `.rollback-scripts` | tells the check to use `examples/` | no |

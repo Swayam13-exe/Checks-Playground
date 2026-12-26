@@ -1,5 +1,5 @@
-# Rollback rehearsal. Needs the rollback/ folder at the repository root.
-# Setup: rollback/README.md
+# Template: copy this into .chainguard/ (see rollback/README.md). Nothing runs it from here.
+# It needs the rollback/ folder at the repository root.
 version: 1
 environment:
   packages:

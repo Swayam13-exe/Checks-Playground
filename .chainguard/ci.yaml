@@ -2,7 +2,9 @@ version: 1
 environment:
   packages:
     - ca-certificates-bundle
+    - git
     - python-3.13
+    - tzdata
     - uv
   vars:
     # Use the packaged interpreter; uv must not try to download one.
@@ -15,6 +17,18 @@ checks:
     description: Unit tests for the ledger package.
     cmd: uv run --no-project --with pytest --with-editable . python -m pytest -q tests
     timeout: 10m
+    network:
+      egress:
+        - pypi.org:443
+        - files.pythonhosted.org:443
+
+  rollback-rehearsal:
+    description: Base and HEAD must read each other's data, so a deploy can be rolled back.
+    cmd: python3 rollback/check.py
+    timeout: 10m
+    vars:
+      # Timestamp bugs can be invisible in UTC.
+      TZ: Asia/Kolkata
     network:
       egress:
         - pypi.org:443

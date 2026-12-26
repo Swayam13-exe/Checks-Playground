@@ -208,7 +208,7 @@ def main():
         annotate(path, line, "Rollback rehearsal could not run",
                  f"Setting up base {base[:12]} or HEAD failed; see SETUP FAILED in the log. "
                  "Check that both revisions install with 'uv pip install -e .' and that any "
-                 "host they need is listed under network.egress in the rollback.yaml check definition.")
+                 "host they need is listed under network.egress in the check definition under .chainguard/.")
     return code
 
 
