@@ -21,3 +21,7 @@ class Ledger:
 
     def total(self):
         return sum(a for _, a in self.entries())
+
+
+def entry_count(rows):
+    return len(rows)
